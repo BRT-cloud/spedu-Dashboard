@@ -2,13 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
-  Maximize2,
   Mic,
   MicOff,
-  Minimize2,
   ShieldCheck,
   Sliders,
   Volume2,
+  X,
 } from 'lucide-react';
 import { NOISE_ZONE_PRESETS } from '../data/presets';
 import { NoiseLiveStatus, NoiseState, NoiseZone } from '../types/pbs';
@@ -245,31 +244,31 @@ export const NoiseMeterModule: React.FC<NoiseMeterModuleProps> = ({
   return (
     <section
       aria-label="실시간 데시벨 소음 측정기"
-      className={`pixel-panel flex h-full min-h-0 flex-col bg-[#FFFDF8]/95 p-3.5 transition-colors ${
-        isCaution ? 'border-amber-600' : ''
+      className={`flex h-full min-h-0 flex-col rounded-2xl border bg-[#FDFCFA] p-5 shadow-[0_24px_60px_rgba(24,24,22,0.14)] transition-colors ${
+        isCaution ? 'border-[#D99B66]' : 'border-[#D4D1C7]'
       }`}
     >
       {/* Header */}
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#DFDDD6] pb-3">
+        <div className="flex items-center gap-2.5">
           <div
-            className={`flex h-8 w-8 items-center justify-center rounded-xl ${
+            className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
               isCaution
-                ? 'bg-amber-100 text-amber-700'
+                ? 'border-[#E6C7A8] bg-[#FAF1E8] text-[#B85D19]'
                 : isMeasuring
-                  ? 'bg-emerald-100 text-emerald-700'
-                  : 'bg-slate-100 text-slate-600'
+                  ? 'border-[#C6DDD0] bg-[#EEF4F0] text-[#1F5E43]'
+                  : 'border-[#DFDDD6] bg-[#F4F3EE] text-[#181816]'
             }`}
           >
             <Volume2 className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-bold leading-tight text-slate-900">
+            <h2 className="text-base font-bold leading-tight text-[#181816]">
               교실 목소리 크기
             </h2>
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#1F5E43]">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              녹음·저장 안 함 (실시간 측정만)
+              녹음, 저장 안 함 (실시간 측정만)
             </span>
           </div>
         </div>
@@ -279,7 +278,7 @@ export const NoiseMeterModule: React.FC<NoiseMeterModuleProps> = ({
             <button
               type="button"
               onClick={stopMicrophone}
-              className="pixel-btn inline-flex items-center gap-1 border-rose-900 bg-rose-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-rose-700"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#8F3F38] px-3 py-1.5 text-xs font-semibold text-[#FDFCFA] transition-colors hover:bg-[#76322C]"
             >
               <MicOff className="h-3.5 w-3.5" aria-hidden="true" />
               <span>측정 중지</span>
@@ -288,7 +287,7 @@ export const NoiseMeterModule: React.FC<NoiseMeterModuleProps> = ({
             <button
               type="button"
               onClick={() => void startMicrophone()}
-              className="pixel-btn inline-flex items-center gap-1 border-emerald-900 bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#1F5E43] px-3 py-1.5 text-xs font-semibold text-[#FDFCFA] transition-colors hover:bg-[#184B35]"
             >
               <Mic className="h-3.5 w-3.5" aria-hidden="true" />
               <span>마이크 측정</span>
@@ -303,10 +302,10 @@ export const NoiseMeterModule: React.FC<NoiseMeterModuleProps> = ({
               }
               onUpdateNoise({ simulationMode: !noise.simulationMode });
             }}
-            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
               noise.simulationMode
-                ? 'border-violet-300 bg-violet-50 text-violet-800'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                ? 'border-[#181816] bg-[#181816] text-[#FDFCFA]'
+                : 'border-[#DFDDD6] bg-[#FDFCFA] text-[#68665E] hover:bg-[#F4F3EE] hover:text-[#181816]'
             }`}
             title="마이크 없이 슬라이더로 테스트"
           >
@@ -317,21 +316,17 @@ export const NoiseMeterModule: React.FC<NoiseMeterModuleProps> = ({
           <button
             type="button"
             onClick={onToggleFocus}
-            className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
-            aria-label={isFocused ? '소음 측정기 확대 닫기' : '소음 측정기 집중 확대'}
-            title={isFocused ? '4분할로 돌아가기' : '집중 확대 보기'}
+            className="rounded-lg border border-[#DFDDD6] bg-[#FDFCFA] p-1.5 text-[#68665E] transition-colors hover:bg-[#F4F3EE] hover:text-[#181816]"
+            aria-label="소음 측정기 창 닫기"
+            title="닫기 (Esc)"
           >
-            {isFocused ? (
-              <Minimize2 className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Maximize2 className="h-4 w-4" aria-hidden="true" />
-            )}
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {micError && (
-        <div className="mb-2 rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-900">
+        <div className="mb-3 rounded-xl border border-[#E6C7A8] bg-[#FAF1E8] px-3 py-2 text-xs font-medium text-[#B85D19]">
           {micError}
         </div>
       )}
@@ -340,54 +335,54 @@ export const NoiseMeterModule: React.FC<NoiseMeterModuleProps> = ({
       <div
         role="status"
         aria-live="polite"
-        className={`mb-2.5 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 ${
+        className={`mb-3 flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 ${
           !isMeasuring
-            ? 'border-slate-200 bg-slate-50 text-slate-700'
+            ? 'border-[#DFDDD6] bg-[#F4F3EE] text-[#68665E]'
             : isCaution
-              ? 'border-amber-300 bg-amber-50 text-amber-950'
-              : 'border-emerald-200 bg-emerald-50 text-emerald-950'
+              ? 'border-[#E6C7A8] bg-[#FAF1E8] text-[#B85D19]'
+              : 'border-[#C6DDD0] bg-[#EEF4F0] text-[#1F5E43]'
         }`}
       >
         <div className="flex items-center gap-2">
           {!isMeasuring ? (
-            <MicOff className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+            <MicOff className="h-4 w-4 shrink-0" aria-hidden="true" />
           ) : isCaution ? (
-            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
           ) : (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           )}
-          <span className={`font-bold ${isFocused ? 'text-lg' : 'text-sm'}`}>
+          <span className={`font-semibold ${isFocused ? 'text-base sm:text-lg' : 'text-sm'}`}>
             {!isMeasuring
-              ? '측정 대기 중 · 마이크 측정 또는 테스트 버튼을 눌러 시작하세요'
+              ? '측정 대기 중입니다. 마이크 측정 또는 테스트 버튼을 눌러 시작하세요.'
               : isCaution
-                ? '조금만 더 작은 목소리로 이야기해 볼까요? 🤫'
-                : '적절한 목소리 유지 중 👍'}
+                ? '조금만 더 작은 목소리로 이야기해 볼까요?'
+                : '적절한 목소리를 유지하고 있어요.'}
           </span>
         </div>
 
         {isMeasuring && !isCaution && exceedSeconds > 0 && (
-          <span className="shrink-0 rounded-md bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-amber-800">
+          <span className="shrink-0 rounded-md bg-[#FAF1E8] px-2 py-0.5 text-xs font-bold tabular-nums text-[#B85D19]">
             확인 중 {exceedSeconds.toFixed(1)}초/3초
           </span>
         )}
       </div>
 
       {/* Pure SVG Segmented Decibel Gauge */}
-      <div className="mb-2.5 flex flex-col gap-1.5">
+      <div className="mb-3 flex flex-col gap-2">
         <div className="flex items-end justify-between">
           <div className="flex items-baseline gap-2">
             <span
-              className={`font-extrabold tabular-nums leading-none ${
+              className={`font-bold tabular-nums leading-none ${
                 isFocused ? 'text-5xl' : 'text-3xl'
-              } ${isCaution ? 'text-amber-700' : 'text-slate-900'}`}
+              } ${isCaution ? 'text-[#B85D19]' : 'text-[#181816]'}`}
             >
               {isMeasuring ? displayLevel : '--'}
             </span>
-            <span className="text-xs font-semibold text-slate-500 tabular-nums">
+            <span className="text-xs font-semibold tabular-nums text-[#68665E]">
               / 100 {isMeasuring ? `(참고 약 ${approxDb} dB)` : ''}
             </span>
           </div>
-          <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-bold tabular-nums text-slate-700">
+          <span className="rounded-lg border border-[#DFDDD6] bg-[#F4F3EE] px-2.5 py-0.5 text-xs font-bold tabular-nums text-[#181816]">
             기준선 {noise.threshold}
           </span>
         </div>
@@ -399,7 +394,7 @@ export const NoiseMeterModule: React.FC<NoiseMeterModuleProps> = ({
           aria-label={`현재 소음 수치 ${displayLevel}, 기준선 ${noise.threshold}`}
         >
           {/* Background track */}
-          <rect x="0" y="10" width="400" height="24" rx="8" fill="#F1F5F9" />
+          <rect x="0" y="10" width="400" height="24" rx="6" fill="#F4F3EE" />
 
           {/* 20 Color-coded Segments */}
           {Array.from({ length: totalSegments }, (_, idx) => {
@@ -407,12 +402,12 @@ export const NoiseMeterModule: React.FC<NoiseMeterModuleProps> = ({
             const isLit = isMeasuring && idx < activeSegments;
             const isOverThreshold = segPercent > noise.threshold;
             const fillColor = !isLit
-              ? '#E2E8F0'
+              ? '#E5E3DC'
               : isOverThreshold
-                ? '#D97706'
+                ? '#B85D19'
                 : segPercent > noise.threshold * 0.78
-                  ? '#0284C7'
-                  : '#059669';
+                  ? '#4C7A65'
+                  : '#1F5E43';
             return (
               <rect
                 key={idx}
@@ -420,7 +415,7 @@ export const NoiseMeterModule: React.FC<NoiseMeterModuleProps> = ({
                 y="14"
                 width="16"
                 height="16"
-                rx="4"
+                rx="3"
                 fill={fillColor}
               />
             );
@@ -432,19 +427,19 @@ export const NoiseMeterModule: React.FC<NoiseMeterModuleProps> = ({
             y1="3"
             x2={(noise.threshold / 100) * 400}
             y2="41"
-            stroke="#0F172A"
-            strokeWidth="3"
+            stroke="#181816"
+            strokeWidth="2.5"
             strokeLinecap="round"
           />
           <polygon
-            points={`${(noise.threshold / 100) * 400 - 5},2 ${(noise.threshold / 100) * 400 + 5},2 ${(noise.threshold / 100) * 400},8`}
-            fill="#0F172A"
+            points={`${(noise.threshold / 100) * 400 - 4},2 ${(noise.threshold / 100) * 400 + 4},2 ${(noise.threshold / 100) * 400},7`}
+            fill="#181816"
           />
         </svg>
       </div>
 
       {/* 3-Level Zone Presets */}
-      <div className="mb-2 grid grid-cols-3 gap-1.5">
+      <div className="mb-3 grid grid-cols-3 gap-2">
         {ZONE_KEYS.map((zoneKey) => {
           const preset = NOISE_ZONE_PRESETS[zoneKey];
           const isSelected = noise.zone === zoneKey;
@@ -453,16 +448,16 @@ export const NoiseMeterModule: React.FC<NoiseMeterModuleProps> = ({
               key={zoneKey}
               type="button"
               onClick={() => handleSelectZone(zoneKey)}
-              className={`flex flex-col items-center justify-center rounded-xl border px-2 py-1.5 text-center transition-colors ${
+              className={`flex flex-col items-center justify-center rounded-xl border px-2 py-2 text-center transition-colors ${
                 isSelected
-                  ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-[#1F5E43] bg-[#EEF4F0] text-[#1F5E43]'
+                  : 'border-[#DFDDD6] bg-[#FDFCFA] text-[#181816] hover:bg-[#F4F3EE]'
               }`}
             >
-              <span className={`font-bold ${isFocused ? 'text-base' : 'text-xs xl:text-sm'}`}>
-                {preset.emoji} {preset.label}
+              <span className={`font-semibold ${isFocused ? 'text-sm sm:text-base' : 'text-xs xl:text-sm'}`}>
+                {preset.label}
               </span>
-              <span className="text-[11px] font-semibold tabular-nums text-slate-500">
+              <span className="text-xs font-medium tabular-nums text-[#68665E]">
                 기준 {preset.threshold}
               </span>
             </button>
@@ -471,11 +466,11 @@ export const NoiseMeterModule: React.FC<NoiseMeterModuleProps> = ({
       </div>
 
       {/* Teacher Fine-Tuning Sliders */}
-      <div className="mt-auto grid grid-cols-1 gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 sm:grid-cols-2">
-        <label className="flex flex-col gap-1">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+      <div className="mt-auto grid grid-cols-1 gap-3 rounded-xl border border-[#DFDDD6] bg-[#F4F3EE] px-4 py-3 sm:grid-cols-2">
+        <label className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#181816]">
             <span>기준선 미세 조정</span>
-            <span className="tabular-nums font-bold text-slate-900">{noise.threshold}</span>
+            <span className="tabular-nums font-bold">{noise.threshold}</span>
           </div>
           <input
             type="range"
@@ -483,13 +478,13 @@ export const NoiseMeterModule: React.FC<NoiseMeterModuleProps> = ({
             max={95}
             value={noise.threshold}
             onChange={(e) => onUpdateNoise({ threshold: Number(e.target.value) })}
-            className="h-2 w-full cursor-pointer accent-emerald-600"
+            className="h-2 w-full cursor-pointer accent-[#1F5E43]"
           />
         </label>
 
         {noise.simulationMode ? (
-          <label className="flex flex-col gap-1">
-            <div className="flex items-center justify-between text-xs font-semibold text-violet-800">
+          <label className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between text-xs font-semibold text-[#181816]">
               <span>시뮬레이션 소음 입력</span>
               <span className="tabular-nums font-bold">{noise.simulatedLevel}</span>
             </div>
@@ -499,14 +494,14 @@ export const NoiseMeterModule: React.FC<NoiseMeterModuleProps> = ({
               max={100}
               value={noise.simulatedLevel}
               onChange={(e) => onUpdateNoise({ simulatedLevel: Number(e.target.value) })}
-              className="h-2 w-full cursor-pointer accent-violet-600"
+              className="h-2 w-full cursor-pointer accent-[#181816]"
             />
           </label>
         ) : (
-          <label className="flex flex-col gap-1">
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+          <label className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between text-xs font-semibold text-[#181816]">
               <span>마이크 민감도</span>
-              <span className="tabular-nums font-bold text-slate-900">
+              <span className="tabular-nums font-bold">
                 {noise.sensitivity.toFixed(1)}x
               </span>
             </div>
@@ -517,7 +512,7 @@ export const NoiseMeterModule: React.FC<NoiseMeterModuleProps> = ({
               step={0.1}
               value={noise.sensitivity}
               onChange={(e) => onUpdateNoise({ sensitivity: Number(e.target.value) })}
-              className="h-2 w-full cursor-pointer accent-sky-600"
+              className="h-2 w-full cursor-pointer accent-[#1F5E43]"
             />
           </label>
         )}

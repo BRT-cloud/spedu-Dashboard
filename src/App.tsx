@@ -1,19 +1,16 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Clock,
   ClipboardList,
-  Image,
-  LayoutGrid,
+  Lock,
   Maximize,
   Minimize,
   Settings,
-  Sparkles,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { BehaviorDashboardModule } from './components/BehaviorDashboardModule';
 import { NoiseMeterModule } from './components/NoiseMeterModule';
-import { PixelClassroomBackdrop } from './components/PixelClassroomBackdrop';
 import { ScheduleModule } from './components/ScheduleModule';
 import { SettingsDrawer } from './components/SettingsDrawer';
 import { TimerModule } from './components/TimerModule';
@@ -26,7 +23,6 @@ import {
   BehaviorItem,
   BehaviorMode,
   DashboardState,
-  FocusModuleId,
   NoiseLiveStatus,
   NoiseState,
   ScheduleState,
@@ -41,6 +37,8 @@ import {
   playUndoSound,
 } from './utils/sound';
 import { loadDashboardState, saveDashboardState } from './utils/storage';
+
+type DockToolId = 'timer' | 'noise' | 'schedule' | null;
 
 function formatMiniTime(seconds: number): string {
   const safe = Math.max(0, Math.floor(seconds));
@@ -58,16 +56,9 @@ function isEditableElement(target: Element | null): boolean {
   return (target as HTMLElement).isContentEditable === true;
 }
 
-type LayoutMode = 'behavior-full' | 'grid';
-type DockToolId = 'timer' | 'noise' | 'schedule' | null;
-
 export function App(): React.ReactElement {
   const [state, setState] = useState<DashboardState>(() => loadDashboardState());
-  const [layoutMode, setLayoutMode] = useState<LayoutMode>('behavior-full');
   const [activeDockTool, setActiveDockTool] = useState<DockToolId>(null);
-  const [pixelBackdropEnabled, setPixelBackdropEnabled] = useState(true);
-  const [praisePulse, setPraisePulse] = useState(0);
-  const [focusModule, setFocusModule] = useState<FocusModuleId>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -142,7 +133,7 @@ export function App(): React.ReactElement {
 
       if (justCompleted) {
         playTimerCompleteChime(stateRef.current.muted);
-        showToast('⏰ 시간이 끝났어요! 다음 활동을 준비해요', 'info');
+        showToast('시간이 끝났습니다. 다음 활동을 준비해요.', 'info');
       }
     }, 1000);
 
@@ -215,7 +206,7 @@ export function App(): React.ReactElement {
         isCompleted: false,
       },
     }));
-    showToast('⏱️ 타이머가 1분 연장되었어요', 'info');
+    showToast('타이머가 1분 연장되었습니다.', 'info');
   }, [showToast]);
 
   // Noise actions
@@ -254,7 +245,7 @@ export function App(): React.ReactElement {
           })),
         },
       }));
-      showToast(`📋 '${template.name}' 일정 루틴을 불러왔어요`, 'info');
+      showToast(`'${template.name}' 일정 루틴을 적용했습니다.`, 'info');
     },
     [showToast]
   );
@@ -266,11 +257,11 @@ export function App(): React.ReactElement {
     }));
   }, []);
 
-  // Behavior actions
+  // Behavior actions (4 expected behaviors)
   const handleRecordBehavior = useCallback(
     (target: 'class' | string, behaviorId: string) => {
       const current = stateRef.current;
-      const behItem = current.behavior.behaviors.find((b) => b.id === behaviorId);
+      const behItem = current.behavior.behaviors.slice(0, 4).find((b) => b.id === behaviorId);
       if (!behItem) return;
 
       const prevCounts = getBehaviorDisplayCounts(current.behavior);
@@ -337,12 +328,11 @@ export function App(): React.ReactElement {
 
       if (justReachedGoal) {
         playGoalAchievedSound(current.muted);
-        showToast(`🎉 목표 달성! ${current.behavior.rewardText}`, 'positive');
+        showToast(`목표 달성! ${current.behavior.rewardText}`, 'positive');
       } else {
         playBehaviorPositiveSound(current.muted);
-        showToast(`✨ ${targetLabel} '${behItem.title}' 실천 +1!`, 'positive');
+        showToast(`${targetLabel} '${behItem.title}' 실천 +1`, 'positive');
       }
-      setPraisePulse((n) => n + 1);
     },
     [showToast]
   );
@@ -380,7 +370,6 @@ export function App(): React.ReactElement {
             }
           : prev.behavior.groupCounts;
 
-      // Remove most recent matching daily log entry
       const nextLogs = [...prev.behavior.dailyLogs];
       for (let i = nextLogs.length - 1; i >= 0; i -= 1) {
         if (
@@ -405,7 +394,7 @@ export function App(): React.ReactElement {
     });
 
     playUndoSound(current.muted);
-    showToast(`↩️ '${behItem?.title ?? '기대행동'}' 최근 기록을 되돌렸어요`, 'info');
+    showToast(`'${behItem?.title ?? '기대행동'}' 최근 기록을 되돌렸습니다.`, 'info');
   }, [showToast]);
 
   const handleChangeBehaviorMode = useCallback((mode: BehaviorMode) => {
@@ -416,10 +405,11 @@ export function App(): React.ReactElement {
   }, []);
 
   const handleUpdateBehaviors = useCallback((behaviors: BehaviorItem[]) => {
+    const fourOnly = behaviors.slice(0, 4);
     setState((prev) => {
-      const nextGroupCounts = createEmptyGroupCounts(prev.behavior.groupCount, behaviors);
+      const nextGroupCounts = createEmptyGroupCounts(prev.behavior.groupCount, fourOnly);
       for (const groupId of Object.keys(nextGroupCounts)) {
-        for (const beh of behaviors) {
+        for (const beh of fourOnly) {
           nextGroupCounts[groupId][beh.id] = prev.behavior.groupCounts[groupId]?.[beh.id] ?? 0;
         }
       }
@@ -427,7 +417,7 @@ export function App(): React.ReactElement {
         ...prev,
         behavior: {
           ...prev.behavior,
-          behaviors,
+          behaviors: fourOnly,
           groupCounts: nextGroupCounts,
         },
       };
@@ -482,7 +472,6 @@ export function App(): React.ReactElement {
   const handleRestoreDefaults = useCallback(() => {
     setState(createInitialDashboardState());
     setActiveDockTool(null);
-    setFocusModule(null);
   }, []);
 
   const handleToggleFullscreen = useCallback(() => {
@@ -498,7 +487,7 @@ export function App(): React.ReactElement {
   const handleToggleMute = useCallback(() => {
     setState((prev) => {
       const nextMuted = !prev.muted;
-      showToast(nextMuted ? '🔇 모든 효과음을 음소거했어요' : '🔊 효과음을 켰어요', 'info');
+      showToast(nextMuted ? '모든 효과음을 음소거했습니다.' : '효과음을 켰습니다.', 'info');
       return { ...prev, muted: nextMuted };
     });
   }, [showToast]);
@@ -514,8 +503,6 @@ export function App(): React.ReactElement {
           setSettingsOpen(false);
         } else if (activeDockTool !== null) {
           setActiveDockTool(null);
-        } else if (focusModule !== null) {
-          setFocusModule(null);
         }
         return;
       }
@@ -528,9 +515,9 @@ export function App(): React.ReactElement {
         return;
       }
 
-      if (e.key >= '1' && e.key <= '5') {
+      if (e.key >= '1' && e.key <= '4') {
         const index = Number(e.key) - 1;
-        const targetBeh = stateRef.current.behavior.behaviors[index];
+        const targetBeh = stateRef.current.behavior.behaviors.slice(0, 4)[index];
         if (targetBeh) {
           e.preventDefault();
           const target =
@@ -559,7 +546,6 @@ export function App(): React.ReactElement {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
     activeDockTool,
-    focusModule,
     handleRecordBehavior,
     handleToggleFullscreen,
     handleToggleMute,
@@ -567,15 +553,6 @@ export function App(): React.ReactElement {
     handleUndoBehavior,
     settingsOpen,
   ]);
-
-  const totalBehaviorCount = useMemo(() => {
-    const counts = getBehaviorDisplayCounts(state.behavior);
-    return Object.values(counts).reduce((sum, n) => sum + n, 0);
-  }, [state.behavior]);
-
-  const toggleFocus = (id: Exclude<FocusModuleId, null>) => {
-    setFocusModule((prev) => (prev === id ? null : id));
-  };
 
   const toggleDockTool = (tool: Exclude<DockToolId, null>) => {
     setActiveDockTool((prev) => (prev === tool ? null : tool));
@@ -593,103 +570,28 @@ export function App(): React.ReactElement {
     state.timer.isCompleted ||
     (state.timer.remainingSeconds === 0 && state.timer.totalSeconds > 0);
 
-  const goalRatio =
-    state.behavior.dailyGoal > 0
-      ? Math.min(1, totalBehaviorCount / state.behavior.dailyGoal)
-      : 0;
-  const isGoalReached =
-    state.behavior.dailyGoal > 0 && totalBehaviorCount >= state.behavior.dailyGoal;
-
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#F8FAFC] text-slate-900 lg:h-screen lg:overflow-hidden">
-      {pixelBackdropEnabled && (
-        <PixelClassroomBackdrop
-          goalRatio={goalRatio}
-          isGoalReached={isGoalReached}
-          isNoiseCaution={noiseLive.isMeasuring && noiseLive.isCaution}
-          praisePulse={praisePulse}
-        />
-      )}
-
-      {/* Top Header */}
-      <header className="relative z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-2 border-slate-800 bg-[#FFFDF8]/95 px-4 py-2.5 shadow-sm">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600 text-base font-bold text-white">
-              🌱
-            </span>
-            <h1 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
-              우리 반 긍정행동 대시보드
-            </h1>
-          </div>
-
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
-            🔒 개인정보 미수집 · 브라우저 로컬 저장
+    <div className="flex min-h-screen flex-col bg-[#F4F3EE] text-[#181816] lg:h-screen lg:overflow-hidden">
+      {/* Seamless Single-Line Header */}
+      <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-[#DFDDD6] bg-[#F4F3EE] px-5 sm:px-8">
+        <div className="flex items-center gap-4">
+          <h1 className="text-base font-bold tracking-[-0.025em] text-[#181816] sm:text-lg">
+            우리 반 긍정행동
+          </h1>
+          <span className="hidden items-center gap-1.5 text-xs font-medium text-[#68665E] sm:inline-flex">
+            <Lock className="h-3.5 w-3.5 text-[#1F5E43]" aria-hidden="true" />
+            <span>개인정보 미수집, 브라우저 로컬 저장</span>
           </span>
         </div>
 
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setPixelBackdropEnabled((prev) => !prev)}
-            className={`pixel-btn inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold ${
-              pixelBackdropEnabled
-                ? 'border-emerald-700 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
-                : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100'
-            }`}
-            title="pixelcore 실시간 픽셀아트 배경 켜기/끄기"
-            aria-pressed={pixelBackdropEnabled}
-          >
-            <Image className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">픽셀 배경</span>
-          </button>
-
-          {layoutMode === 'behavior-full' ? (
-            <button
-              type="button"
-              onClick={() => {
-                setLayoutMode('grid');
-                setActiveDockTool(null);
-                setFocusModule(null);
-              }}
-              className="pixel-btn inline-flex items-center gap-1.5 border-indigo-400 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
-            >
-              <LayoutGrid className="h-4 w-4" aria-hidden="true" />
-              <span>4분할 보기</span>
-            </button>
-          ) : (
-            <>
-              {focusModule !== null && (
-                <button
-                  type="button"
-                  onClick={() => setFocusModule(null)}
-                  className="pixel-btn inline-flex items-center gap-1.5 border-indigo-400 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
-                >
-                  <LayoutGrid className="h-4 w-4" aria-hidden="true" />
-                  <span>4분할 보기</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  setLayoutMode('behavior-full');
-                  setFocusModule(null);
-                }}
-                className="pixel-btn inline-flex items-center gap-1.5 border-amber-500 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-100"
-              >
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>긍정행동 전체화면</span>
-              </button>
-            </>
-          )}
-
-          <button
-            type="button"
             onClick={handleToggleMute}
-            className={`pixel-btn inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
               state.muted
-                ? 'border-amber-500 bg-amber-50 text-amber-900'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                ? 'bg-[#FAF1E8] text-[#B85D19]'
+                : 'text-[#68665E] hover:bg-[#E9E7DF] hover:text-[#181816]'
             }`}
             title="효과음 음소거 토글 (M)"
             aria-label={state.muted ? '효과음 켜기' : '효과음 음소거'}
@@ -699,13 +601,13 @@ export function App(): React.ReactElement {
             ) : (
               <Volume2 className="h-4 w-4" aria-hidden="true" />
             )}
-            <span className="hidden sm:inline">{state.muted ? '음소거' : '소리 켜짐'}</span>
+            <span className="hidden sm:inline">{state.muted ? '음소거' : '소리'}</span>
           </button>
 
           <button
             type="button"
             onClick={handleToggleFullscreen}
-            className="pixel-btn inline-flex items-center gap-1 border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#68665E] transition-colors hover:bg-[#E9E7DF] hover:text-[#181816]"
             title="전체화면 전환 (F)"
             aria-label={isFullscreen ? '전체화면 나가기' : '전체화면'}
           >
@@ -720,15 +622,15 @@ export function App(): React.ReactElement {
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
-            className="pixel-btn inline-flex items-center gap-1.5 border-slate-950 bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#181816] px-3 py-1.5 text-xs font-semibold text-[#FDFCFA] transition-colors hover:bg-[#2E2E2B]"
           >
-            <Settings className="h-4 w-4" aria-hidden="true" />
-            <span>교사 설정</span>
+            <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>설정</span>
           </button>
         </div>
       </header>
 
-      {/* Non-intrusive Top Toast */}
+      {/* Restrained Editorial Toast */}
       {toast && (
         <div
           role="status"
@@ -736,12 +638,10 @@ export function App(): React.ReactElement {
           className="pointer-events-none fixed left-1/2 top-16 z-40 -translate-x-1/2"
         >
           <div
-            className={`pixel-panel px-5 py-2 text-sm font-extrabold ${
-              toast.tone === 'positive'
-                ? 'border-emerald-700 bg-emerald-50 text-emerald-950'
-                : toast.tone === 'warning'
-                  ? 'border-amber-700 bg-amber-50 text-amber-950'
-                  : 'border-slate-700 bg-white text-slate-900'
+            className={`rounded-xl border px-5 py-2 text-sm font-semibold shadow-md ${
+              toast.tone === 'warning'
+                ? 'border-[#B85D19] bg-[#B85D19] text-[#FDFCFA]'
+                : 'border-[#181816] bg-[#181816] text-[#FDFCFA]'
             }`}
           >
             {toast.text}
@@ -749,400 +649,208 @@ export function App(): React.ReactElement {
         </div>
       )}
 
-      {/* Main Content Area: Full-Screen Behaviors + Bottom Dock OR 2x2 Bento Grid */}
-      {layoutMode === 'behavior-full' ? (
-        <>
-          <main className="relative z-10 flex min-h-0 flex-1 flex-col p-3 pb-2">
-            <BehaviorDashboardModule
-              behavior={state.behavior}
-              selectedGroupId={state.selectedGroupId}
-              isFocused
-              hideFocusToggle
-              onToggleFocus={() => {}}
-              onChangeMode={handleChangeBehaviorMode}
-              onSelectGroup={(id) =>
-                setState((prev) => ({ ...prev, selectedGroupId: id }))
-              }
-              onRecordBehavior={handleRecordBehavior}
-              onUndo={handleUndoBehavior}
-            />
-          </main>
+      {/* Single-Page Main Content: 4 Positive Expected Behaviors Only */}
+      <main className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-5 pb-3 pt-4 sm:px-8">
+        <BehaviorDashboardModule
+          behavior={state.behavior}
+          selectedGroupId={state.selectedGroupId}
+          onChangeMode={handleChangeBehaviorMode}
+          onSelectGroup={(id) =>
+            setState((prev) => ({ ...prev, selectedGroupId: id }))
+          }
+          onRecordBehavior={handleRecordBehavior}
+          onUndo={handleUndoBehavior}
+        />
+      </main>
 
-          {/* Backdrop when a dock tool overlay is open */}
-          {activeDockTool !== null && (
-            <button
-              type="button"
-              onClick={() => setActiveDockTool(null)}
-              className="fixed inset-0 z-30 cursor-default bg-slate-900/30 backdrop-blur-[1px]"
-              aria-label="도구 창 닫기"
-            />
-          )}
-
-          {/* Floating Tool Overlays above the bottom icon dock */}
-          {activeDockTool === 'timer' && (
-            <div
-              role="dialog"
-              aria-label="시각 타이머 창"
-              className="fixed inset-x-4 bottom-24 top-16 z-40 mx-auto flex max-w-4xl flex-col"
-            >
-              <TimerModule
-                timer={state.timer}
-                isFocused
-                onToggleFocus={() => setActiveDockTool(null)}
-                onToggleRun={handleToggleTimer}
-                onReset={handleResetTimer}
-                onSelectPreset={handleSelectTimerPreset}
-                onSetCustomTime={handleSetCustomTime}
-                onExtendOneMinute={handleExtendOneMinute}
-              />
-            </div>
-          )}
-
-          {activeDockTool === 'schedule' && (
-            <div
-              role="dialog"
-              aria-label="일정 안내판 창"
-              className="fixed inset-x-4 bottom-24 top-16 z-40 mx-auto flex max-w-4xl flex-col"
-            >
-              <ScheduleModule
-                schedule={state.schedule}
-                isFocused
-                onToggleFocus={() => setActiveDockTool(null)}
-                onToggleStep={handleToggleStep}
-                onApplyTemplate={handleApplyTemplate}
-                onUpdateSchedule={handleUpdateSchedule}
-              />
-            </div>
-          )}
-
-          {/* Always mounted in behavior-full mode so live mic monitoring persists */}
-          <div
-            role={activeDockTool === 'noise' ? 'dialog' : undefined}
-            aria-label={activeDockTool === 'noise' ? '소음 측정기 창' : undefined}
-            className={
-              activeDockTool === 'noise'
-                ? 'fixed inset-x-4 bottom-24 top-16 z-40 mx-auto flex max-w-4xl flex-col'
-                : 'hidden'
-            }
-          >
-            <NoiseMeterModule
-              noise={state.noise}
-              isFocused
-              onToggleFocus={() => setActiveDockTool(null)}
-              onUpdateNoise={handleUpdateNoise}
-              onLiveStatusChange={setNoiseLive}
-            />
-          </div>
-
-          {/* Bottom Icon Dock: Timer, Noise Meter, Schedule */}
-          <nav
-            aria-label="교실 도구 모음"
-            className="relative z-40 flex shrink-0 items-center justify-center px-3 pb-3 pt-1"
-          >
-            <div className="pixel-dock inline-flex flex-wrap items-center justify-center gap-2 bg-[#FFFDF8]/95 px-3 py-2 sm:gap-3">
-              {/* 1. Timer Dock Button */}
-              <button
-                type="button"
-                onClick={() => toggleDockTool('timer')}
-                aria-expanded={activeDockTool === 'timer'}
-                className={`pixel-btn inline-flex items-center gap-2.5 px-3 py-1.5 ${
-                  activeDockTool === 'timer'
-                    ? 'border-slate-950 bg-slate-900 text-white'
-                    : 'border-slate-300 bg-white text-slate-800 hover:border-sky-400 hover:bg-sky-50/70'
-                }`}
-              >
-                <span
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg ${
-                    activeDockTool === 'timer'
-                      ? 'bg-white/15 text-white'
-                      : isTimerCompleted
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : isTimerWarning
-                          ? 'bg-amber-100 text-amber-700'
-                          : 'bg-sky-100 text-sky-700'
-                  }`}
-                >
-                  <Clock className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div className="flex flex-col items-start text-left">
-                  <span className="text-xs font-bold leading-tight">타이머</span>
-                  <span
-                    className={`rounded-md px-1.5 py-0.5 text-xs font-extrabold tabular-nums ${
-                      activeDockTool === 'timer'
-                        ? 'bg-white/20 text-white'
-                        : isTimerWarning
-                          ? 'bg-amber-100 text-amber-900'
-                          : isTimerCompleted
-                            ? 'bg-emerald-100 text-emerald-900'
-                            : 'bg-slate-100 text-slate-900'
-                    }`}
-                  >
-                    {formatMiniTime(state.timer.remainingSeconds)}
-                  </span>
-                </div>
-              </button>
-
-              {/* 2. Noise Meter Dock Button */}
-              <button
-                type="button"
-                onClick={() => toggleDockTool('noise')}
-                aria-expanded={activeDockTool === 'noise'}
-                className={`pixel-btn inline-flex items-center gap-2.5 px-3 py-1.5 ${
-                  activeDockTool === 'noise'
-                    ? 'border-slate-950 bg-slate-900 text-white'
-                    : 'border-slate-300 bg-white text-slate-800 hover:border-emerald-400 hover:bg-emerald-50/70'
-                }`}
-              >
-                <span
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg ${
-                    activeDockTool === 'noise'
-                      ? 'bg-white/15 text-white'
-                      : !noiseLive.isMeasuring
-                        ? 'bg-slate-100 text-slate-600'
-                        : noiseLive.isCaution
-                          ? 'bg-amber-100 text-amber-700'
-                          : 'bg-emerald-100 text-emerald-700'
-                  }`}
-                >
-                  <Volume2 className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div className="flex flex-col items-start text-left">
-                  <span className="text-xs font-bold leading-tight">소음 측정기</span>
-                  <span
-                    className={`rounded-md px-1.5 py-0.5 text-xs font-extrabold tabular-nums ${
-                      activeDockTool === 'noise'
-                        ? 'bg-white/20 text-white'
-                        : !noiseLive.isMeasuring
-                          ? 'bg-slate-100 text-slate-600'
-                          : noiseLive.isCaution
-                            ? 'bg-amber-100 text-amber-900'
-                            : 'bg-emerald-100 text-emerald-900'
-                    }`}
-                  >
-                    {!noiseLive.isMeasuring
-                      ? '대기'
-                      : noiseLive.isCaution
-                        ? `주의 🤫 ${noiseLive.level}`
-                        : `적절 👍 ${noiseLive.level}`}
-                  </span>
-                </div>
-              </button>
-
-              {/* 3. Schedule Dock Button */}
-              <button
-                type="button"
-                onClick={() => toggleDockTool('schedule')}
-                aria-expanded={activeDockTool === 'schedule'}
-                className={`pixel-btn inline-flex items-center gap-2.5 px-3 py-1.5 ${
-                  activeDockTool === 'schedule'
-                    ? 'border-slate-950 bg-slate-900 text-white'
-                    : 'border-slate-300 bg-white text-slate-800 hover:border-indigo-400 hover:bg-indigo-50/70'
-                }`}
-              >
-                <span
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg ${
-                    activeDockTool === 'schedule'
-                      ? 'bg-white/15 text-white'
-                      : 'bg-indigo-100 text-indigo-700'
-                  }`}
-                >
-                  <ClipboardList className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div className="flex flex-col items-start text-left">
-                  <span className="text-xs font-bold leading-tight">일정 안내판</span>
-                  <span
-                    className={`max-w-[110px] truncate rounded-md px-1.5 py-0.5 text-xs font-extrabold ${
-                      activeDockTool === 'schedule'
-                        ? 'bg-white/20 text-white'
-                        : 'bg-indigo-50 text-indigo-900'
-                    }`}
-                  >
-                    {state.schedule.nowTitle}
-                  </span>
-                </div>
-              </button>
-            </div>
-          </nav>
-        </>
-      ) : (
-        <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 p-3">
-          {focusModule !== null ? (
-            <>
-              {/* Compact Mini Summary Bar for the other 3 modules */}
-              <div className="grid shrink-0 grid-cols-1 gap-2 sm:grid-cols-3">
-                {focusModule !== 'timer' && (
-                  <button
-                    type="button"
-                    onClick={() => setFocusModule(null)}
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-[#FFFDF8] px-3.5 py-2 text-left shadow-sm hover:border-sky-300 hover:bg-sky-50/40"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-sky-600" aria-hidden="true" />
-                      <span className="text-xs font-bold text-slate-500">남은 시간</span>
-                    </div>
-                    <span className="text-base font-extrabold tabular-nums text-slate-900">
-                      {formatMiniTime(state.timer.remainingSeconds)}
-                    </span>
-                  </button>
-                )}
-
-                {focusModule !== 'noise' && (
-                  <button
-                    type="button"
-                    onClick={() => setFocusModule(null)}
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-[#FFFDF8] px-3.5 py-2 text-left shadow-sm hover:border-emerald-300 hover:bg-emerald-50/40"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Volume2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                      <span className="text-xs font-bold text-slate-500">목소리 상태</span>
-                    </div>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${
-                        !noiseLive.isMeasuring
-                          ? 'bg-slate-100 text-slate-600'
-                          : noiseLive.isCaution
-                            ? 'bg-amber-100 text-amber-900'
-                            : 'bg-emerald-100 text-emerald-900'
-                      }`}
-                    >
-                      {!noiseLive.isMeasuring
-                        ? '대기 중'
-                        : noiseLive.isCaution
-                          ? `주의 🤫 (${noiseLive.level})`
-                          : `적절 👍 (${noiseLive.level})`}
-                    </span>
-                  </button>
-                )}
-
-                {focusModule !== 'schedule' && (
-                  <button
-                    type="button"
-                    onClick={() => setFocusModule(null)}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#FFFDF8] px-3.5 py-2 text-left shadow-sm hover:border-indigo-300 hover:bg-indigo-50/40"
-                  >
-                    <div className="flex shrink-0 items-center gap-2">
-                      <ClipboardList className="h-4 w-4 text-indigo-600" aria-hidden="true" />
-                      <span className="text-xs font-bold text-slate-500">지금 할 일</span>
-                    </div>
-                    <span className="truncate text-sm font-extrabold text-slate-900">
-                      {state.schedule.nowTitle}
-                    </span>
-                  </button>
-                )}
-
-                {focusModule !== 'behavior' && (
-                  <button
-                    type="button"
-                    onClick={() => setFocusModule(null)}
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-[#FFFDF8] px-3.5 py-2 text-left shadow-sm hover:border-amber-300 hover:bg-amber-50/40"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-amber-600" aria-hidden="true" />
-                      <span className="text-xs font-bold text-slate-500">총 기대행동</span>
-                    </div>
-                    <span className="text-base font-extrabold tabular-nums text-slate-900">
-                      {totalBehaviorCount} / {state.behavior.dailyGoal}
-                    </span>
-                  </button>
-                )}
-              </div>
-
-              {/* Expanded Focused Module (80%+ area) */}
-              <div className="min-h-0 flex-1">
-                {focusModule === 'timer' && (
-                  <TimerModule
-                    timer={state.timer}
-                    isFocused
-                    onToggleFocus={() => setFocusModule(null)}
-                    onToggleRun={handleToggleTimer}
-                    onReset={handleResetTimer}
-                    onSelectPreset={handleSelectTimerPreset}
-                    onSetCustomTime={handleSetCustomTime}
-                    onExtendOneMinute={handleExtendOneMinute}
-                  />
-                )}
-                {focusModule === 'noise' && (
-                  <NoiseMeterModule
-                    noise={state.noise}
-                    isFocused
-                    onToggleFocus={() => setFocusModule(null)}
-                    onUpdateNoise={handleUpdateNoise}
-                    onLiveStatusChange={setNoiseLive}
-                  />
-                )}
-                {focusModule === 'schedule' && (
-                  <ScheduleModule
-                    schedule={state.schedule}
-                    isFocused
-                    onToggleFocus={() => setFocusModule(null)}
-                    onToggleStep={handleToggleStep}
-                    onApplyTemplate={handleApplyTemplate}
-                    onUpdateSchedule={handleUpdateSchedule}
-                  />
-                )}
-                {focusModule === 'behavior' && (
-                  <BehaviorDashboardModule
-                    behavior={state.behavior}
-                    selectedGroupId={state.selectedGroupId}
-                    isFocused
-                    onToggleFocus={() => setFocusModule(null)}
-                    onChangeMode={handleChangeBehaviorMode}
-                    onSelectGroup={(id) =>
-                      setState((prev) => ({ ...prev, selectedGroupId: id }))
-                    }
-                    onRecordBehavior={handleRecordBehavior}
-                    onUndo={handleUndoBehavior}
-                  />
-                )}
-              </div>
-            </>
-          ) : (
-            /* Standard 16:9 Balanced 2x2 Bento Grid */
-            <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-2 lg:grid-rows-2">
-              <TimerModule
-                timer={state.timer}
-                isFocused={false}
-                onToggleFocus={() => toggleFocus('timer')}
-                onToggleRun={handleToggleTimer}
-                onReset={handleResetTimer}
-                onSelectPreset={handleSelectTimerPreset}
-                onSetCustomTime={handleSetCustomTime}
-                onExtendOneMinute={handleExtendOneMinute}
-              />
-
-              <NoiseMeterModule
-                noise={state.noise}
-                isFocused={false}
-                onToggleFocus={() => toggleFocus('noise')}
-                onUpdateNoise={handleUpdateNoise}
-                onLiveStatusChange={setNoiseLive}
-              />
-
-              <ScheduleModule
-                schedule={state.schedule}
-                isFocused={false}
-                onToggleFocus={() => toggleFocus('schedule')}
-                onToggleStep={handleToggleStep}
-                onApplyTemplate={handleApplyTemplate}
-                onUpdateSchedule={handleUpdateSchedule}
-              />
-
-              <BehaviorDashboardModule
-                behavior={state.behavior}
-                selectedGroupId={state.selectedGroupId}
-                isFocused={false}
-                onToggleFocus={() => toggleFocus('behavior')}
-                onChangeMode={handleChangeBehaviorMode}
-                onSelectGroup={(id) =>
-                  setState((prev) => ({ ...prev, selectedGroupId: id }))
-                }
-                onRecordBehavior={handleRecordBehavior}
-                onUndo={handleUndoBehavior}
-              />
-            </div>
-          )}
-        </main>
+      {/* Backdrop for Dock Overlays */}
+      {activeDockTool !== null && (
+        <button
+          type="button"
+          onClick={() => setActiveDockTool(null)}
+          className="fixed inset-0 z-30 cursor-default bg-[#181816]/25 backdrop-blur-[1px]"
+          aria-label="도구 창 닫기"
+        />
       )}
+
+      {/* Floating Overlays for Timer, Noise Meter, Schedule */}
+      {activeDockTool === 'timer' && (
+        <div
+          role="dialog"
+          aria-label="시각 타이머 창"
+          className="fixed inset-x-4 bottom-24 top-16 z-40 mx-auto flex max-w-3xl flex-col"
+        >
+          <TimerModule
+            timer={state.timer}
+            isFocused
+            onToggleFocus={() => setActiveDockTool(null)}
+            onToggleRun={handleToggleTimer}
+            onReset={handleResetTimer}
+            onSelectPreset={handleSelectTimerPreset}
+            onSetCustomTime={handleSetCustomTime}
+            onExtendOneMinute={handleExtendOneMinute}
+          />
+        </div>
+      )}
+
+      {activeDockTool === 'schedule' && (
+        <div
+          role="dialog"
+          aria-label="일정 안내판 창"
+          className="fixed inset-x-4 bottom-24 top-16 z-40 mx-auto flex max-w-3xl flex-col"
+        >
+          <ScheduleModule
+            schedule={state.schedule}
+            isFocused
+            onToggleFocus={() => setActiveDockTool(null)}
+            onToggleStep={handleToggleStep}
+            onApplyTemplate={handleApplyTemplate}
+            onUpdateSchedule={handleUpdateSchedule}
+          />
+        </div>
+      )}
+
+      {/* Always mounted so live mic monitoring continues in the background */}
+      <div
+        role={activeDockTool === 'noise' ? 'dialog' : undefined}
+        aria-label={activeDockTool === 'noise' ? '소음 측정기 창' : undefined}
+        className={
+          activeDockTool === 'noise'
+            ? 'fixed inset-x-4 bottom-24 top-16 z-40 mx-auto flex max-w-3xl flex-col'
+            : 'hidden'
+        }
+      >
+        <NoiseMeterModule
+          noise={state.noise}
+          isFocused
+          onToggleFocus={() => setActiveDockTool(null)}
+          onUpdateNoise={handleUpdateNoise}
+          onLiveStatusChange={setNoiseLive}
+        />
+      </div>
+
+      {/* Architectural Divided Bottom Tool Strip */}
+      <nav
+        aria-label="교실 도구 모음"
+        className="z-40 flex shrink-0 items-center justify-center px-5 pb-4 pt-1"
+      >
+        <div className="inline-flex items-center divide-x divide-[#DFDDD6] overflow-hidden rounded-xl border border-[#DFDDD6] bg-[#FDFCFA] shadow-[0_2px_8px_rgba(24,24,22,0.06)]">
+          {/* Timer Button */}
+          <button
+            type="button"
+            onClick={() => toggleDockTool('timer')}
+            aria-expanded={activeDockTool === 'timer'}
+            className={`inline-flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold transition-colors ${
+              activeDockTool === 'timer'
+                ? 'bg-[#181816] text-[#FDFCFA]'
+                : 'text-[#181816] hover:bg-[#F4F3EE]'
+            }`}
+          >
+            <Clock
+              className={`h-4 w-4 ${
+                activeDockTool === 'timer'
+                  ? 'text-[#FDFCFA]'
+                  : isTimerWarning
+                    ? 'text-[#B85D19]'
+                    : isTimerCompleted
+                      ? 'text-[#1F5E43]'
+                      : 'text-[#68665E]'
+              }`}
+              aria-hidden="true"
+            />
+            <span className="hidden sm:inline">타이머</span>
+            <span
+              className={`text-sm font-bold tabular-nums ${
+                activeDockTool === 'timer'
+                  ? 'text-[#C6DDD0]'
+                  : isTimerWarning
+                    ? 'text-[#B85D19]'
+                    : isTimerCompleted
+                      ? 'text-[#1F5E43]'
+                      : 'text-[#68665E]'
+              }`}
+            >
+              {formatMiniTime(state.timer.remainingSeconds)}
+            </span>
+          </button>
+
+          {/* Noise Meter Button */}
+          <button
+            type="button"
+            onClick={() => toggleDockTool('noise')}
+            aria-expanded={activeDockTool === 'noise'}
+            className={`inline-flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold transition-colors ${
+              activeDockTool === 'noise'
+                ? 'bg-[#181816] text-[#FDFCFA]'
+                : 'text-[#181816] hover:bg-[#F4F3EE]'
+            }`}
+          >
+            <Volume2
+              className={`h-4 w-4 ${
+                activeDockTool === 'noise' ? 'text-[#FDFCFA]' : 'text-[#68665E]'
+              }`}
+              aria-hidden="true"
+            />
+            <span className="hidden sm:inline">소음 측정기</span>
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  !noiseLive.isMeasuring
+                    ? 'bg-[#9C9990]'
+                    : noiseLive.isCaution
+                      ? 'bg-[#B85D19]'
+                      : 'bg-[#1F5E43]'
+                }`}
+                aria-hidden="true"
+              />
+              <span
+                className={
+                  activeDockTool === 'noise'
+                    ? 'text-[#C6DDD0]'
+                    : !noiseLive.isMeasuring
+                      ? 'text-[#68665E]'
+                      : noiseLive.isCaution
+                        ? 'text-[#B85D19]'
+                        : 'text-[#1F5E43]'
+                }
+              >
+                {!noiseLive.isMeasuring
+                  ? '대기'
+                  : noiseLive.isCaution
+                    ? `주의 ${noiseLive.level}`
+                    : `적절 ${noiseLive.level}`}
+              </span>
+            </span>
+          </button>
+
+          {/* Schedule Button */}
+          <button
+            type="button"
+            onClick={() => toggleDockTool('schedule')}
+            aria-expanded={activeDockTool === 'schedule'}
+            className={`inline-flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold transition-colors ${
+              activeDockTool === 'schedule'
+                ? 'bg-[#181816] text-[#FDFCFA]'
+                : 'text-[#181816] hover:bg-[#F4F3EE]'
+            }`}
+          >
+            <ClipboardList
+              className={`h-4 w-4 ${
+                activeDockTool === 'schedule' ? 'text-[#FDFCFA]' : 'text-[#68665E]'
+              }`}
+              aria-hidden="true"
+            />
+            <span className="hidden sm:inline">일정 안내판</span>
+            <span
+              className={`max-w-[130px] truncate text-sm font-medium ${
+                activeDockTool === 'schedule' ? 'text-[#C6DDD0]' : 'text-[#68665E]'
+              }`}
+            >
+              {state.schedule.nowTitle}
+            </span>
+          </button>
+        </div>
+      </nav>
 
       {/* Teacher Settings Slide-Over Drawer */}
       <SettingsDrawer

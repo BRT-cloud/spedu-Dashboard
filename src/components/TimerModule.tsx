@@ -3,13 +3,12 @@ import {
   CheckCircle2,
   Clock,
   Hourglass,
-  Maximize2,
-  Minimize2,
   Pause,
   Play,
   Plus,
   RotateCcw,
   SlidersHorizontal,
+  X,
 } from 'lucide-react';
 import { TimerState } from '../types/pbs';
 
@@ -79,12 +78,12 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
   const isCompleted = timer.isCompleted || (timer.remainingSeconds === 0 && timer.totalSeconds > 0);
 
   const sectorColor = isCompleted
-    ? '#059669'
+    ? '#1F5E43'
     : isWarning
-      ? '#D97706'
-      : '#0284C7';
+      ? '#B85D19'
+      : '#1F5E43';
 
-  const trackColor = isWarning ? '#FEF3C7' : isCompleted ? '#D1FAE5' : '#E2E8F0';
+  const trackColor = isWarning ? '#FAF1E8' : isCompleted ? '#EEF4F0' : '#EAE8E1';
 
   const handleApplyCustom = (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,24 +105,24 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
   return (
     <section
       aria-label="시각적 카운트다운 타이머"
-      className={`pixel-panel flex h-full min-h-0 flex-col bg-[#FFFDF8]/95 p-3.5 transition-colors ${
+      className={`flex h-full min-h-0 flex-col rounded-2xl border bg-[#FDFCFA] p-5 shadow-[0_24px_60px_rgba(24,24,22,0.14)] transition-colors ${
         isWarning
-          ? 'border-amber-600'
+          ? 'border-[#D99B66]'
           : isCompleted
-            ? 'border-emerald-700'
-            : ''
+            ? 'border-[#1F5E43]'
+            : 'border-[#D4D1C7]'
       }`}
     >
       {/* Module Header */}
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+      <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#DFDDD6] pb-3">
+        <div className="flex items-center gap-2.5">
           <div
-            className={`flex h-8 w-8 items-center justify-center rounded-xl ${
+            className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
               isWarning
-                ? 'bg-amber-100 text-amber-700'
+                ? 'border-[#E6C7A8] bg-[#FAF1E8] text-[#B85D19]'
                 : isCompleted
-                  ? 'bg-emerald-100 text-emerald-700'
-                  : 'bg-sky-100 text-sky-700'
+                  ? 'border-[#C6DDD0] bg-[#EEF4F0] text-[#1F5E43]'
+                  : 'border-[#DFDDD6] bg-[#F4F3EE] text-[#181816]'
             }`}
           >
             {isWarning ? (
@@ -135,11 +134,11 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
             )}
           </div>
           <div>
-            <h2 className="text-base font-bold leading-tight text-slate-900">
+            <h2 className="text-base font-bold leading-tight text-[#181816]">
               시각 타이머
             </h2>
-            <p className="text-xs text-slate-500">
-              Space 시작·일시정지
+            <p className="text-xs text-[#68665E]">
+              Space 시작 및 일시정지
             </p>
           </div>
         </div>
@@ -148,10 +147,10 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
           <button
             type="button"
             onClick={() => setShowCustomInput((prev) => !prev)}
-            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
               showCustomInput
-                ? 'border-sky-300 bg-sky-50 text-sky-800'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                ? 'border-[#181816] bg-[#181816] text-[#FDFCFA]'
+                : 'border-[#DFDDD6] bg-[#FDFCFA] text-[#68665E] hover:bg-[#F4F3EE] hover:text-[#181816]'
             }`}
             title="직접 시간 입력"
           >
@@ -161,15 +160,11 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
           <button
             type="button"
             onClick={onToggleFocus}
-            className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
-            aria-label={isFocused ? '타이머 확대 닫기' : '타이머 집중 확대'}
-            title={isFocused ? '4분할로 돌아가기' : '집중 확대 보기'}
+            className="rounded-lg border border-[#DFDDD6] bg-[#FDFCFA] p-1.5 text-[#68665E] transition-colors hover:bg-[#F4F3EE] hover:text-[#181816]"
+            aria-label="타이머 창 닫기"
+            title="닫기 (Esc)"
           >
-            {isFocused ? (
-              <Minimize2 className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Maximize2 className="h-4 w-4" aria-hidden="true" />
-            )}
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -179,9 +174,9 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
         <div
           role="status"
           aria-live="polite"
-          className="mb-2 flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-sm font-bold text-amber-900"
+          className="mb-3 flex items-center justify-center gap-2 rounded-xl border border-[#E6C7A8] bg-[#FAF1E8] px-3 py-2 text-sm font-semibold text-[#B85D19]"
         >
-          <Hourglass className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+          <Hourglass className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>곧 마무리할 시간이에요</span>
         </div>
       )}
@@ -190,10 +185,10 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
         <div
           role="status"
           aria-live="polite"
-          className="mb-2 flex items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-sm font-bold text-emerald-900"
+          className="mb-3 flex items-center justify-center gap-2 rounded-xl border border-[#C6DDD0] bg-[#EEF4F0] px-3 py-2 text-sm font-semibold text-[#1F5E43]"
         >
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-          <span>시간이 끝났어요! 다음 활동을 준비해요</span>
+          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>시간이 끝났어요. 다음 활동을 준비해요</span>
         </div>
       )}
 
@@ -201,33 +196,33 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
       {showCustomInput && (
         <form
           onSubmit={handleApplyCustom}
-          className="mb-2 flex flex-wrap items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs"
+          className="mb-3 flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[#DFDDD6] bg-[#F4F3EE] px-3 py-2 text-xs"
         >
-          <label className="flex items-center gap-1 font-semibold text-slate-700">
+          <label className="flex items-center gap-1 font-semibold text-[#181816]">
             <input
               type="number"
               min={0}
               max={120}
               value={customMin}
               onChange={(e) => setCustomMin(e.target.value)}
-              className="w-14 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center text-sm font-bold tabular-nums text-slate-900"
+              className="w-14 rounded-lg border border-[#DFDDD6] bg-[#FDFCFA] px-2 py-1 text-center text-sm font-bold tabular-nums text-[#181816]"
             />
             <span>분</span>
           </label>
-          <label className="flex items-center gap-1 font-semibold text-slate-700">
+          <label className="flex items-center gap-1 font-semibold text-[#181816]">
             <input
               type="number"
               min={0}
               max={59}
               value={customSec}
               onChange={(e) => setCustomSec(e.target.value)}
-              className="w-14 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center text-sm font-bold tabular-nums text-slate-900"
+              className="w-14 rounded-lg border border-[#DFDDD6] bg-[#FDFCFA] px-2 py-1 text-center text-sm font-bold tabular-nums text-[#181816]"
             />
             <span>초</span>
           </label>
           <button
             type="submit"
-            className="rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-700"
+            className="rounded-lg bg-[#181816] px-3 py-1.5 text-xs font-semibold text-[#FDFCFA] hover:bg-[#2E2E2B]"
           >
             적용
           </button>
@@ -253,7 +248,7 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
             aria-label={`남은 시간 ${formatMMSS(timer.remainingSeconds)}`}
           >
             {/* Outer subtle frame */}
-            <circle cx={cx} cy={cy} r={outerRadius + 6} fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="2" />
+            <circle cx={cx} cy={cy} r={outerRadius + 6} fill="#F4F3EE" stroke="#DFDDD6" strokeWidth="1.5" />
             {/* Background track */}
             <circle cx={cx} cy={cy} r={outerRadius} fill={trackColor} />
 
@@ -281,8 +276,8 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
                   y1={cy + r1 * Math.sin(rad)}
                   x2={cx + r2 * Math.cos(rad)}
                   y2={cy + r2 * Math.sin(rad)}
-                  stroke={isMajor ? '#334155' : '#64748B'}
-                  strokeWidth={isMajor ? 2.5 : 1.5}
+                  stroke={isMajor ? '#181816' : '#68665E'}
+                  strokeWidth={isMajor ? 2 : 1.25}
                   strokeLinecap="round"
                 />
               );
@@ -293,17 +288,17 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
               cx={cx}
               cy={cy}
               r={innerRadius}
-              fill="#FFFDF8"
-              stroke="#E2E8F0"
-              strokeWidth="2.5"
+              fill="#FDFCFA"
+              stroke="#DFDDD6"
+              strokeWidth="2"
             />
             <text
               x={cx}
               y={cy + 2}
               textAnchor="middle"
               dominantBaseline="central"
-              className="tabular-nums font-extrabold"
-              fill={isWarning ? '#B45309' : isCompleted ? '#047857' : '#0F172A'}
+              className="tabular-nums font-bold"
+              fill={isWarning ? '#B85D19' : isCompleted ? '#1F5E43' : '#181816'}
               fontSize="34"
             >
               {formatMMSS(timer.remainingSeconds)}
@@ -313,7 +308,7 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
               y={cy + 30}
               textAnchor="middle"
               dominantBaseline="central"
-              fill="#64748B"
+              fill="#68665E"
               fontSize="11"
               fontWeight="600"
             >
@@ -323,18 +318,18 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
         </div>
 
         {/* Right Control Column */}
-        <div className={`flex min-w-0 flex-1 flex-col justify-center gap-2.5 ${isFocused ? 'max-w-md' : ''}`}>
+        <div className={`flex min-w-0 flex-1 flex-col justify-center gap-3 ${isFocused ? 'max-w-md' : ''}`}>
           {/* Primary Action Buttons */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onToggleRun}
-              className={`pixel-btn flex flex-1 items-center justify-center gap-2 border-slate-900 px-4 font-bold text-white ${
+              className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 font-semibold text-[#FDFCFA] transition-colors ${
                 isFocused ? 'py-3.5 text-lg' : 'py-2.5 text-sm xl:text-base'
               } ${
                 timer.isRunning
-                  ? 'bg-amber-600 hover:bg-amber-700'
-                  : 'bg-sky-600 hover:bg-sky-700'
+                  ? 'bg-[#B85D19] hover:bg-[#9C4E14]'
+                  : 'bg-[#181816] hover:bg-[#2E2E2B]'
               }`}
             >
               {timer.isRunning ? (
@@ -353,7 +348,7 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
             <button
               type="button"
               onClick={onExtendOneMinute}
-              className={`pixel-btn inline-flex items-center justify-center gap-1 border-slate-300 bg-white px-3 font-bold text-slate-700 hover:bg-slate-100 ${
+              className={`inline-flex items-center justify-center gap-1 rounded-xl border border-[#DFDDD6] bg-[#FDFCFA] px-3 font-semibold text-[#181816] transition-colors hover:bg-[#F4F3EE] ${
                 isFocused ? 'py-3.5 text-base' : 'py-2.5 text-sm'
               }`}
               title="1분 연장"
@@ -365,7 +360,7 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
             <button
               type="button"
               onClick={onReset}
-              className={`inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 ${
+              className={`inline-flex items-center justify-center rounded-xl border border-[#DFDDD6] bg-[#FDFCFA] px-3 text-[#68665E] transition-colors hover:bg-[#F4F3EE] hover:text-[#181816] ${
                 isFocused ? 'py-3.5' : 'py-2.5'
               }`}
               aria-label="타이머 초기화"
@@ -377,7 +372,7 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
 
           {/* Preset Grid */}
           <div>
-            <p className="mb-1.5 text-xs font-semibold text-slate-500">빠른 시간 설정</p>
+            <p className="mb-1.5 text-xs font-semibold text-[#68665E]">빠른 시간 설정</p>
             <div className="grid grid-cols-3 gap-1.5">
               {PRESET_MINUTES.map((minutes) => {
                 const isActive =
@@ -387,12 +382,12 @@ export const TimerModule: React.FC<TimerModuleProps> = ({
                     key={minutes}
                     type="button"
                     onClick={() => onSelectPreset(minutes)}
-                    className={`pixel-btn px-2 font-bold tabular-nums ${
+                    className={`rounded-xl border px-2 font-semibold tabular-nums transition-colors ${
                       isFocused ? 'py-2.5 text-base' : 'py-1.5 text-xs xl:text-sm'
                     } ${
                       isActive
-                        ? 'border-sky-600 bg-sky-50 text-sky-900'
-                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'border-[#1F5E43] bg-[#EEF4F0] text-[#1F5E43]'
+                        : 'border-[#DFDDD6] bg-[#FDFCFA] text-[#181816] hover:bg-[#F4F3EE]'
                     }`}
                   >
                     {minutes}분

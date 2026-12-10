@@ -11,65 +11,53 @@ export const CURRENT_STORAGE_VERSION = 1;
 
 export interface BehaviorColorStyle {
   label: string;
-  cardBg: string;
-  cardBorder: string;
-  cardHover: string;
-  badgeBg: string;
-  badgeText: string;
-  barFill: string;
+  accentHex: string;
+  inkText: string;
+  tintBg: string;
+  lineBar: string;
   ringFocus: string;
 }
 
 export const BEHAVIOR_COLOR_STYLES: Record<BehaviorColorKey, BehaviorColorStyle> = {
   sky: {
-    label: '하늘',
-    cardBg: 'bg-sky-50/90',
-    cardBorder: 'border-sky-200',
-    cardHover: 'hover:bg-sky-100/80 hover:border-sky-300',
-    badgeBg: 'bg-sky-600',
-    badgeText: 'text-sky-900',
-    barFill: '#0284C7',
-    ringFocus: 'focus-visible:ring-sky-500',
+    label: '먹색',
+    accentHex: '#273444',
+    inkText: 'text-[#273444]',
+    tintBg: 'bg-[#273444]/[0.04]',
+    lineBar: 'bg-[#273444]',
+    ringFocus: 'focus-visible:ring-[#273444]',
   },
   emerald: {
-    label: '초록',
-    cardBg: 'bg-emerald-50/90',
-    cardBorder: 'border-emerald-200',
-    cardHover: 'hover:bg-emerald-100/80 hover:border-emerald-300',
-    badgeBg: 'bg-emerald-600',
-    badgeText: 'text-emerald-900',
-    barFill: '#059669',
-    ringFocus: 'focus-visible:ring-emerald-500',
+    label: '송록',
+    accentHex: '#1F5E43',
+    inkText: 'text-[#1F5E43]',
+    tintBg: 'bg-[#1F5E43]/[0.05]',
+    lineBar: 'bg-[#1F5E43]',
+    ringFocus: 'focus-visible:ring-[#1F5E43]',
   },
   amber: {
-    label: '노랑',
-    cardBg: 'bg-amber-50/90',
-    cardBorder: 'border-amber-200',
-    cardHover: 'hover:bg-amber-100/80 hover:border-amber-300',
-    badgeBg: 'bg-amber-600',
-    badgeText: 'text-amber-900',
-    barFill: '#D97706',
-    ringFocus: 'focus-visible:ring-amber-500',
+    label: '황토',
+    accentHex: '#9A5522',
+    inkText: 'text-[#9A5522]',
+    tintBg: 'bg-[#9A5522]/[0.05]',
+    lineBar: 'bg-[#9A5522]',
+    ringFocus: 'focus-visible:ring-[#9A5522]',
   },
   violet: {
-    label: '보라',
-    cardBg: 'bg-violet-50/90',
-    cardBorder: 'border-violet-200',
-    cardHover: 'hover:bg-violet-100/80 hover:border-violet-300',
-    badgeBg: 'bg-violet-600',
-    badgeText: 'text-violet-900',
-    barFill: '#7C3AED',
-    ringFocus: 'focus-visible:ring-violet-500',
+    label: '청자',
+    accentHex: '#2E615E',
+    inkText: 'text-[#2E615E]',
+    tintBg: 'bg-[#2E615E]/[0.05]',
+    lineBar: 'bg-[#2E615E]',
+    ringFocus: 'focus-visible:ring-[#2E615E]',
   },
   rose: {
-    label: '분홍',
-    cardBg: 'bg-rose-50/90',
-    cardBorder: 'border-rose-200',
-    cardHover: 'hover:bg-rose-100/80 hover:border-rose-300',
-    badgeBg: 'bg-rose-600',
-    badgeText: 'text-rose-900',
-    barFill: '#E11D48',
-    ringFocus: 'focus-visible:ring-rose-500',
+    label: '적갈',
+    accentHex: '#8F3F38',
+    inkText: 'text-[#8F3F38]',
+    tintBg: 'bg-[#8F3F38]/[0.05]',
+    lineBar: 'bg-[#8F3F38]',
+    ringFocus: 'focus-visible:ring-[#8F3F38]',
   },
 };
 

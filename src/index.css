@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-canvas: #F4F3EE;
+  --surface: #FDFCFA;
+  --border-hairline: #DFDDD6;
+  --ink-primary: #181816;
+  --ink-muted: #68665E;
+  --ink-subtle: #9C9990;
+  --accent-forest: #1F5E43;
+  --accent-forest-soft: #EEF4F0;
+  --accent-ochre: #B85D19;
+  --accent-ochre-soft: #FAF1E8;
+}
+
 @layer base {
   html,
   body,
@@ -10,8 +23,8 @@
   }
 
   body {
-    background-color: #F8FAFC;
-    color: #0F172A;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
     font-feature-settings: "tnum" off;
   }
 }
@@ -20,51 +33,32 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Pixelcore 16-bit Pixel HUD aesthetic */
-.pixel-canvas {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+.behavior-cell {
+  background-color: var(--surface);
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.pixel-panel {
-  border-width: 2px;
-  border-color: #1e293b;
-  border-radius: 0.75rem;
-  box-shadow: 0 4px 0 0 #1e293b;
+.behavior-cell:hover {
+  background-color: #F7F9F7;
 }
 
-.pixel-card {
-  border-width: 2px;
-  border-radius: 0.75rem;
-  box-shadow: 0 3px 0 0 rgba(30, 41, 59, 0.22);
-  transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color 120ms ease;
+.behavior-cell:active {
+  background-color: var(--accent-forest-soft);
 }
 
-.pixel-card:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 0 rgba(30, 41, 59, 0.22);
+.behavior-numeral {
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.pixel-btn {
-  border-width: 2px;
-  border-radius: 0.625rem;
-  box-shadow: 0 2px 0 0 rgba(15, 23, 42, 0.25);
-  transition: transform 60ms steps(2), box-shadow 60ms steps(2), background-color 120ms ease;
+.behavior-cell:active .behavior-numeral {
+  transform: scale(0.96);
 }
 
-.pixel-btn:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 0 0 0 rgba(15, 23, 42, 0.25);
-}
-
-.pixel-dock {
-  border-width: 2px;
-  border-color: #1e293b;
-  border-radius: 1rem;
-  box-shadow: 0 4px 0 0 #1e293b, 0 10px 24px -6px rgba(15, 23, 42, 0.28);
-}
-
-/* Custom subtle scrollbars for smartboard overflow containers */
+/* Subtle custom scrollbars */
 .pbs-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -75,12 +69,12 @@
 }
 
 .pbs-scroll::-webkit-scrollbar-thumb {
-  background-color: #CBD5E1;
+  background-color: #CFCBC0;
   border-radius: 9999px;
 }
 
 .pbs-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: #94A3B8;
+  background-color: #9C9990;
 }
 
 /* Sensory-friendly motion guard */

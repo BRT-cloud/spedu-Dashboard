@@ -33,7 +33,7 @@ function sanitizeBehaviors(raw: unknown): BehaviorItem[] {
   }
 
   const parsed: BehaviorItem[] = [];
-  for (let i = 0; i < raw.length && parsed.length < 5; i += 1) {
+  for (let i = 0; i < raw.length && parsed.length < 4; i += 1) {
     const entry = raw[i];
     if (!entry || typeof entry !== 'object') continue;
     const obj = entry as Record<string, unknown>;
@@ -54,10 +54,18 @@ function sanitizeBehaviors(raw: unknown): BehaviorItem[] {
     });
   }
 
-  if (parsed.length < 3) {
+  if (parsed.length === 0) {
     return DEFAULT_BEHAVIORS.map((item) => ({ ...item }));
   }
-  return parsed;
+
+  for (const fallback of DEFAULT_BEHAVIORS) {
+    if (parsed.length >= 4) break;
+    if (!parsed.some((item) => item.id === fallback.id)) {
+      parsed.push({ ...fallback, count: 0 });
+    }
+  }
+
+  return parsed.slice(0, 4);
 }
 
 function sanitizeSteps(raw: unknown): ScheduleStep[] {

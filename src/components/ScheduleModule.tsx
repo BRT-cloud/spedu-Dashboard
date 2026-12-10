@@ -4,10 +4,9 @@ import {
   Check,
   ClipboardList,
   Edit3,
-  Maximize2,
-  Minimize2,
   Plus,
   Trash2,
+  X,
 } from 'lucide-react';
 import { ScheduleState, ScheduleTemplate } from '../types/pbs';
 
@@ -75,19 +74,19 @@ export const ScheduleModule: React.FC<ScheduleModuleProps> = ({
   return (
     <section
       aria-label="지금 할 일 및 다음 할 일 안내판"
-      className="pixel-panel flex h-full min-h-0 flex-col bg-[#FFFDF8]/95 p-3.5"
+      className="flex h-full min-h-0 flex-col rounded-2xl border border-[#D4D1C7] bg-[#FDFCFA] p-5 shadow-[0_24px_60px_rgba(24,24,22,0.14)]"
     >
       {/* Header */}
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
+      <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#DFDDD6] pb-3">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DFDDD6] bg-[#F4F3EE] text-[#181816]">
             <ClipboardList className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-bold leading-tight text-slate-900">
-              지금 · 다음 할 일
+            <h2 className="text-base font-bold leading-tight text-[#181816]">
+              지금 할 일과 다음 할 일
             </h2>
-            <p className="text-xs text-slate-500">단계를 눌러 완료 표시</p>
+            <p className="text-xs text-[#68665E]">단계를 누르면 완료 표시됩니다</p>
           </div>
         </div>
 
@@ -95,10 +94,10 @@ export const ScheduleModule: React.FC<ScheduleModuleProps> = ({
           <button
             type="button"
             onClick={() => (isEditing ? setIsEditing(false) : openEditor())}
-            className={`pixel-btn inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold ${
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
               isEditing
-                ? 'border-indigo-400 bg-indigo-50 text-indigo-900'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                ? 'border-[#181816] bg-[#181816] text-[#FDFCFA]'
+                : 'border-[#DFDDD6] bg-[#FDFCFA] text-[#68665E] hover:bg-[#F4F3EE] hover:text-[#181816]'
             }`}
           >
             <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -107,21 +106,17 @@ export const ScheduleModule: React.FC<ScheduleModuleProps> = ({
           <button
             type="button"
             onClick={onToggleFocus}
-            className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
-            aria-label={isFocused ? '일정 안내판 확대 닫기' : '일정 안내판 집중 확대'}
-            title={isFocused ? '4분할로 돌아가기' : '집중 확대 보기'}
+            className="rounded-lg border border-[#DFDDD6] bg-[#FDFCFA] p-1.5 text-[#68665E] transition-colors hover:bg-[#F4F3EE] hover:text-[#181816]"
+            aria-label="일정 안내판 창 닫기"
+            title="닫기 (Esc)"
           >
-            {isFocused ? (
-              <Minimize2 className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Maximize2 className="h-4 w-4" aria-hidden="true" />
-            )}
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {/* Routine Template Chips */}
-      <div className="pbs-scroll mb-2 flex items-center gap-1.5 overflow-x-auto pb-1">
+      <div className="pbs-scroll mb-3 flex items-center gap-1.5 overflow-x-auto pb-1">
         {schedule.customTemplates.map((tpl) => {
           const isCurrent = tpl.nowTitle === schedule.nowTitle;
           return (
@@ -132,10 +127,10 @@ export const ScheduleModule: React.FC<ScheduleModuleProps> = ({
                 setIsEditing(false);
                 onApplyTemplate(tpl);
               }}
-              className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors ${
+              className={`shrink-0 rounded-lg border px-3 py-1 text-xs font-semibold transition-colors ${
                 isCurrent
-                  ? 'border-indigo-500 bg-indigo-600 text-white'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'
+                  ? 'border-[#181816] bg-[#181816] text-[#FDFCFA]'
+                  : 'border-[#DFDDD6] bg-[#FDFCFA] text-[#68665E] hover:bg-[#F4F3EE] hover:text-[#181816]'
               }`}
             >
               {tpl.name}
@@ -147,15 +142,15 @@ export const ScheduleModule: React.FC<ScheduleModuleProps> = ({
       {isEditing ? (
         <form
           onSubmit={handleSaveEdit}
-          className="pbs-scroll flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto rounded-xl border border-indigo-200 bg-indigo-50/40 p-3"
+          className="pbs-scroll flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto rounded-xl border border-[#DFDDD6] bg-[#F4F3EE] p-3.5"
         >
           <label className="flex flex-col gap-1">
-            <span className="text-xs font-bold text-indigo-900">지금 할 일 (NOW)</span>
+            <span className="text-xs font-bold text-[#181816]">지금 할 일</span>
             <input
               type="text"
               value={draftNow}
               onChange={(e) => setDraftNow(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-900"
+              className="rounded-lg border border-[#DFDDD6] bg-[#FDFCFA] px-3 py-1.5 text-sm font-semibold text-[#181816]"
               placeholder="예: 모둠 토의 활동"
               required
             />
@@ -163,12 +158,12 @@ export const ScheduleModule: React.FC<ScheduleModuleProps> = ({
 
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-indigo-900">세부 단계 (최대 4개)</span>
+              <span className="text-xs font-bold text-[#181816]">세부 단계 (최대 4개)</span>
               {draftSteps.length < 4 && (
                 <button
                   type="button"
                   onClick={handleAddDraftStep}
-                  className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-xs font-bold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#DFDDD6] bg-[#FDFCFA] px-2 py-0.5 text-xs font-semibold text-[#181816] hover:bg-[#F4F3EE]"
                 >
                   <Plus className="h-3 w-3" aria-hidden="true" />
                   <span>단계 추가</span>
@@ -177,7 +172,7 @@ export const ScheduleModule: React.FC<ScheduleModuleProps> = ({
             </div>
             {draftSteps.map((stepText, idx) => (
               <div key={idx} className="flex items-center gap-1.5">
-                <span className="w-5 text-center text-xs font-bold tabular-nums text-slate-500">
+                <span className="w-5 text-center text-xs font-bold tabular-nums text-[#68665E]">
                   {idx + 1}.
                 </span>
                 <input
@@ -188,13 +183,13 @@ export const ScheduleModule: React.FC<ScheduleModuleProps> = ({
                       prev.map((val, i) => (i === idx ? e.target.value : val))
                     )
                   }
-                  className="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-sm text-slate-900"
+                  className="flex-1 rounded-lg border border-[#DFDDD6] bg-[#FDFCFA] px-2.5 py-1 text-sm text-[#181816]"
                   placeholder={`단계 ${idx + 1} 내용 입력`}
                 />
                 <button
                   type="button"
                   onClick={() => handleRemoveDraftStep(idx)}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                  className="rounded-lg p-1 text-[#68665E] hover:bg-[#FAF1E8] hover:text-[#B85D19]"
                   aria-label={`${idx + 1}번 단계 삭제`}
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -204,12 +199,12 @@ export const ScheduleModule: React.FC<ScheduleModuleProps> = ({
           </div>
 
           <label className="flex flex-col gap-1">
-            <span className="text-xs font-bold text-slate-700">다음 할 일 (NEXT)</span>
+            <span className="text-xs font-bold text-[#181816]">다음 할 일</span>
             <input
               type="text"
               value={draftNext}
               onChange={(e) => setDraftNext(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-900"
+              className="rounded-lg border border-[#DFDDD6] bg-[#FDFCFA] px-3 py-1.5 text-sm font-semibold text-[#181816]"
               placeholder="예: 발표 및 활동 정리"
               required
             />
@@ -219,87 +214,87 @@ export const ScheduleModule: React.FC<ScheduleModuleProps> = ({
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-[#DFDDD6] bg-[#FDFCFA] px-3 py-1.5 text-xs font-semibold text-[#68665E] hover:text-[#181816]"
             >
               취소
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
+              className="rounded-lg bg-[#181816] px-4 py-1.5 text-xs font-semibold text-[#FDFCFA] hover:bg-[#2E2E2B]"
             >
               저장하기
             </button>
           </div>
         </form>
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col gap-2.5">
+        <div className="flex min-h-0 flex-1 flex-col gap-3">
           {/* NOW Card */}
-          <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-indigo-200 bg-indigo-50/50 p-3">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="shrink-0 rounded-md bg-indigo-600 px-2 py-0.5 text-xs font-extrabold tracking-wide text-white">
-                  지금 (NOW)
+          <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-[#DFDDD6] bg-[#F4F3EE] p-4">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="shrink-0 text-xs font-bold tracking-wide text-[#1F5E43]">
+                  지금
                 </span>
                 <h3
-                  className={`truncate font-extrabold text-slate-900 ${
-                    isFocused ? 'text-2xl sm:text-3xl' : 'text-lg xl:text-xl'
+                  className={`truncate font-bold text-[#181816] ${
+                    isFocused ? 'text-xl sm:text-2xl' : 'text-lg xl:text-xl'
                   }`}
                 >
                   {schedule.nowTitle}
                 </h3>
               </div>
-              <span className="shrink-0 text-xs font-bold tabular-nums text-indigo-800">
+              <span className="shrink-0 text-xs font-bold tabular-nums text-[#1F5E43]">
                 {completedCount}/{totalSteps} ({progressPercent}%)
               </span>
             </div>
 
             {/* Progress Bar */}
             <div
-              className="mb-2.5 h-2.5 w-full overflow-hidden rounded-full bg-indigo-100"
+              className="mb-3 h-1.5 w-full overflow-hidden rounded-full bg-[#DFDDD6]"
               role="progressbar"
               aria-valuenow={progressPercent}
               aria-valuemin={0}
               aria-valuemax={100}
             >
               <div
-                className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+                className="h-full rounded-full bg-[#1F5E43] transition-[width] duration-300 ease-out"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
 
             {/* Interactive Checklist (Max 4 steps) */}
-            <ul className="pbs-scroll flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto">
+            <ul className="pbs-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
               {schedule.steps.map((step, index) => (
                 <li key={step.id}>
                   <button
                     type="button"
                     onClick={() => onToggleStep(step.id)}
                     aria-pressed={step.done}
-                    className={`flex w-full items-center gap-2.5 rounded-xl border px-3 text-left transition-colors ${
-                      isFocused ? 'py-3 text-lg' : 'py-2 text-sm xl:text-base'
+                    className={`flex w-full items-center gap-3 rounded-xl border px-3.5 text-left transition-colors ${
+                      isFocused ? 'py-3 text-base sm:text-lg' : 'py-2 text-sm xl:text-base'
                     } ${
                       step.done
-                        ? 'border-emerald-200 bg-emerald-50/80 text-slate-500'
-                        : 'border-white/90 bg-white text-slate-900 shadow-sm hover:border-indigo-200 hover:bg-indigo-50/40'
+                        ? 'border-[#C6DDD0] bg-[#EEF4F0] text-[#68665E]'
+                        : 'border-[#DFDDD6] bg-[#FDFCFA] text-[#181816] hover:border-[#9C9990]'
                     }`}
                   >
                     <span
-                      className={`flex shrink-0 items-center justify-center rounded-lg border-2 transition-colors ${
-                        isFocused ? 'h-7 w-7' : 'h-5 w-5'
+                      className={`flex shrink-0 items-center justify-center rounded-md border transition-colors ${
+                        isFocused ? 'h-6 w-6' : 'h-5 w-5'
                       } ${
                         step.done
-                          ? 'border-emerald-600 bg-emerald-600 text-white'
-                          : 'border-slate-300 bg-white text-transparent'
+                          ? 'border-[#1F5E43] bg-[#1F5E43] text-[#FDFCFA]'
+                          : 'border-[#CFCBC0] bg-[#FDFCFA] text-transparent'
                       }`}
                     >
-                      <Check className={isFocused ? 'h-4 w-4' : 'h-3.5 w-3.5'} strokeWidth={3} />
+                      <Check className="h-3.5 w-3.5" strokeWidth={3} />
                     </span>
-                    <span className="shrink-0 text-xs font-bold tabular-nums text-slate-400">
+                    <span className="shrink-0 text-xs font-bold tabular-nums text-[#9C9990]">
                       {index + 1}
                     </span>
                     <span
-                      className={`flex-1 font-semibold leading-snug ${
-                        step.done ? 'line-through decoration-emerald-500/70' : ''
+                      className={`flex-1 font-medium leading-snug ${
+                        step.done ? 'line-through decoration-[#1F5E43]/50' : ''
                       }`}
                     >
                       {step.text}
@@ -311,21 +306,21 @@ export const ScheduleModule: React.FC<ScheduleModuleProps> = ({
           </div>
 
           {/* NEXT Preview Card */}
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-slate-200 px-2 py-0.5 text-xs font-extrabold text-slate-700">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#DFDDD6] bg-[#FDFCFA] px-4 py-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-[#68665E]">
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                다음 (NEXT)
+                다음
               </span>
               <span
-                className={`truncate font-bold text-slate-800 ${
-                  isFocused ? 'text-xl' : 'text-sm xl:text-base'
+                className={`truncate font-bold text-[#181816] ${
+                  isFocused ? 'text-lg' : 'text-sm xl:text-base'
                 }`}
               >
                 {schedule.nextTitle}
               </span>
             </div>
-            <span className="shrink-0 text-xs font-medium text-slate-500">미리 안내</span>
+            <span className="shrink-0 text-xs font-medium text-[#9C9990]">미리 안내</span>
           </div>
         </div>
       )}
